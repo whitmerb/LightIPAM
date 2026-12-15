@@ -132,7 +132,7 @@ LIMIT $2`, pattern, searchLimitPerType)
 
 func (s *Store) searchDevices(ctx context.Context, pattern string) ([]SearchResult, error) {
 	rows, err := s.db.Query(ctx, `
-SELECT d.id, d.name, COALESCE(NULLIF(d.os_detail, ''), NULLIF(d.os_family, '')), d.description
+SELECT d.id, d.name, COALESCE(NULLIF(d.os_detail, ''), NULLIF(d.os_family, ''), ''), d.description
 FROM devices d
 WHERE d.name ILIKE $1 OR d.description ILIKE $1 OR d.os_detail ILIKE $1 OR d.os_family ILIKE $1
 ORDER BY d.name
