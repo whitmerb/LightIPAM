@@ -10,6 +10,10 @@ migration, requires a major-version bump.
 
 ## [Unreleased]
 
+### Fixed
+
+- Show subnet bulk address errors beside the bulk controls instead of the add-address form.
+
 ## [1.2.2] - 2026-11-17
 
 A backward-compatible maintenance release covering identity and request hardening,
