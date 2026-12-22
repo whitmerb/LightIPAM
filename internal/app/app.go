@@ -1437,6 +1437,10 @@ func (a *App) renderSubnetForm(w http.ResponseWriter, r *http.Request, session s
 	if form == nil {
 		form = map[string]string{"site_id": "default"}
 	}
+	customFields := a.loadCustomFields(r, store.CustomFieldSubnet, subnet.ID)
+	if message != "" {
+		customFields = subnetFormCustomFields(r, customFields)
+	}
 	_ = ui.Render(w, "subnet_form.html", ui.PageData{
 		Title:        title,
 		Error:        message,
@@ -1444,10 +1448,21 @@ func (a *App) renderSubnetForm(w http.ResponseWriter, r *http.Request, session s
 		CSRF:         session.CSRFToken,
 		Sites:        sites,
 		Subnet:       subnet,
-		CustomFields: a.loadCustomFields(r, store.CustomFieldSubnet, subnet.ID),
+		CustomFields: customFields,
 		Form:         form,
 		ActiveNav:    "subnets",
 	})
+}
+
+// subnetFormCustomFields overlays posted values only onto known field definitions.
+func subnetFormCustomFields(r *http.Request, fields []store.CustomFieldValue) []store.CustomFieldValue {
+	submitted := parseCustomFieldValues(r)
+	for i := range fields {
+		if value, ok := submitted[fields[i].Def.ID]; ok {
+			fields[i].Value = value
+		}
+	}
+	return fields
 }
 
 func (a *App) renderSubnetDetailError(w http.ResponseWriter, r *http.Request, session store.Session, subnet store.Subnet, message string) {

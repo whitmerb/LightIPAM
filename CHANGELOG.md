@@ -10,6 +10,11 @@ migration, requires a major-version bump.
 
 ## [Unreleased]
 
+### Fixed
+
+- Preserve submitted subnet custom-field values, including cleared values, when
+  create or edit validation or save errors redisplay the form.
+
 ## [1.2.2] - 2026-11-17
 
 A backward-compatible maintenance release covering identity and request hardening,
