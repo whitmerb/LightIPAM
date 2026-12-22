@@ -1506,13 +1506,14 @@ func (a *App) renderDeviceForm(w http.ResponseWriter, r *http.Request, session s
 	if form == nil {
 		form = map[string]string{}
 	}
+	fields := deviceCustomFieldsFromRequest(a.loadCustomFields(r, store.CustomFieldDevice, device.ID), r, message)
 	_ = ui.Render(w, "device_form.html", ui.PageData{
 		Title:        title,
 		Error:        message,
 		User:         session.User,
 		CSRF:         session.CSRFToken,
 		Device:       device,
-		CustomFields: a.loadCustomFields(r, store.CustomFieldDevice, device.ID),
+		CustomFields: fields,
 		Form:         form,
 		ActiveNav:    "devices",
 	})
@@ -1760,6 +1761,19 @@ func deviceInputFromRequest(r *http.Request) (store.DeviceInput, map[string]stri
 		return store.DeviceInput{}, form, errors.New("Device name is required.")
 	}
 	return store.DeviceInput{Name: form["name"], Description: form["description"]}, form, nil
+}
+
+func deviceCustomFieldsFromRequest(fields []store.CustomFieldValue, r *http.Request, message string) []store.CustomFieldValue {
+	if message == "" || r.Method != http.MethodPost || r.PostForm == nil {
+		return fields
+	}
+	values := parseCustomFieldValues(r)
+	for i := range fields {
+		if value, ok := values[fields[i].Def.ID]; ok {
+			fields[i].Value = value
+		}
+	}
+	return fields
 }
 
 func deviceFormFromDevice(device store.Device) map[string]string {
