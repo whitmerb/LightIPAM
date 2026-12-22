@@ -42,6 +42,9 @@
           <h2 class="text-lg font-semibold text-zinc-950 dark:text-white">Touched addresses</h2>
           <p class="mt-1 text-sm text-zinc-500 dark:text-zinc-400">Only reserved, assigned, deprecated, conflicted, or discovered addresses are stored.</p>
         </div>
+        {{ if .BulkError }}
+        <div class="mx-5 mt-4 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200">{{ .BulkError }}</div>
+        {{ end }}
         {{ if .Addresses }}
         <div data-bulk-bar class="flex flex-wrap items-center gap-2 border-b border-zinc-200 bg-zinc-50/70 px-5 py-3 dark:border-zinc-800 dark:bg-zinc-900/40">
           <label class="flex items-center gap-2 text-sm text-zinc-600 dark:text-zinc-300"><input type="checkbox" data-bulk-all aria-label="Select all addresses" class="h-4 w-4 accent-zinc-900 dark:accent-zinc-100"> Select all</label>

@@ -581,12 +581,12 @@ func (a *App) addressCreate(w http.ResponseWriter, r *http.Request) {
 	}
 	input, err := addressInputFromRequest(r)
 	if err != nil {
-		a.renderSubnetDetailError(w, r, session, subnet, err.Error())
+		a.renderSubnetDetailError(w, r, session, subnet, err.Error(), "")
 		return
 	}
 	address, err := a.store.CreateAddress(r.Context(), subnet, input)
 	if err != nil {
-		a.renderSubnetDetailError(w, r, session, subnet, addressError(err))
+		a.renderSubnetDetailError(w, r, session, subnet, addressError(err), "")
 		return
 	}
 	a.auditMeta(r, &session.User.ID, "address.created", "ip_address", address.ID, map[string]string{"address": address.Address, "hostname": address.Hostname})
@@ -1450,7 +1450,7 @@ func (a *App) renderSubnetForm(w http.ResponseWriter, r *http.Request, session s
 	})
 }
 
-func (a *App) renderSubnetDetailError(w http.ResponseWriter, r *http.Request, session store.Session, subnet store.Subnet, message string) {
+func (a *App) renderSubnetDetailError(w http.ResponseWriter, r *http.Request, session store.Session, subnet store.Subnet, message, bulkMessage string) {
 	addresses, err := a.store.ListAddresses(r.Context(), subnet.ID)
 	if err != nil {
 		a.logger.Error("list addresses", "error", err)
@@ -1466,6 +1466,7 @@ func (a *App) renderSubnetDetailError(w http.ResponseWriter, r *http.Request, se
 	_ = ui.Render(w, "subnet_detail.html", ui.PageData{
 		Title:         subnet.Name,
 		Error:         message,
+		BulkError:     bulkMessage,
 		User:          session.User,
 		CSRF:          session.CSRFToken,
 		Subnet:        subnet,

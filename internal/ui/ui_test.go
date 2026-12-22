@@ -934,3 +934,30 @@ func TestSettingsDiscoveryTabRenders(t *testing.T) {
 		}
 	}
 }
+
+func TestSubnetDetailErrorPlacement(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		data     PageData
+		message  string
+		wantForm string
+	}{
+		{name: "bulk empty", data: PageData{BulkError: "bulk failure"}, message: "bulk failure", wantForm: "/addresses/bulk"},
+		{name: "bulk populated", data: PageData{BulkError: "bulk failure", Addresses: []store.IPAddress{{ID: "address-1", Address: "192.0.2.1"}}}, message: "bulk failure", wantForm: "/addresses/bulk"},
+		{name: "add", data: PageData{Error: "add failure"}, message: "add failure", wantForm: "/subnets/subnet-1/addresses"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tc.data.Subnet = store.Subnet{ID: "subnet-1", Name: "Test"}
+			w := httptest.NewRecorder()
+			if err := Render(w, "subnet_detail.html", tc.data); err != nil {
+				t.Fatal(err)
+			}
+			body := w.Body.String()
+			message := strings.Index(body, tc.message)
+			form := strings.Index(body, `action="`+tc.wantForm+`"`)
+			if strings.Count(body, tc.message) != 1 || message < 0 || form < 0 || message < form || strings.Contains(body[form:message], "</form>") {
+				t.Fatalf("message %q not inside form %q", tc.message, tc.wantForm)
+			}
+		})
+	}
+}

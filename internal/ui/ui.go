@@ -20,6 +20,7 @@ var assets embed.FS
 type PageData struct {
 	Title         string
 	Error         string
+	BulkError     string
 	CSRF          string
 	User          store.User
 	Stats         store.DashboardStats
